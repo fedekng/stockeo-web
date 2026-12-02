@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Catálogo</title>
+<meta name="description" content="Stock disponible, actualizado al momento.">
+<link rel="icon" href="logo.png">
+<style>
+:root{--bg:#F1F3F5;--sup:#fff;--sup2:#E9ECEF;--borde:#DADFE4;--txt:#111417;--gris:#5A626C;--acento:#1A1F25;--sobre:#fff;--rojo:#C7362C}
+@media(prefers-color-scheme:dark){:root{--bg:#0E1114;--sup:#161A1F;--sup2:#1D2228;--borde:#2A3038;--txt:#E8EBEF;--gris:#98A1AC;--acento:#D5DAE1;--sobre:#0E1114;--rojo:#F06A60}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px 48px}
+header{background:#0E1114;color:#E8EBEF;padding:28px 0 22px}
+header .wrap{padding-bottom:0}
+header h1{margin:0;font-size:clamp(28px,6vw,42px);line-height:1.1;letter-spacing:-.5px}
+header p{margin:6px 0 0;color:#B8C0C9}
+.barra{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0;display:grid;gap:10px;border-bottom:1px solid var(--borde)}
+.fila{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+input,select{font:inherit;color:var(--txt);background:var(--sup);border:1px solid var(--borde);border-radius:12px;padding:0 14px;min-height:46px;width:100%}
+.busq{flex:1}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.chip{flex:none;border:1px solid var(--borde);background:var(--sup);color:var(--txt);border-radius:999px;padding:0 14px;min-height:36px;font:600 14px/1 inherit;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--acento);color:var(--sobre);border-color:var(--acento)}
+.mon{display:flex;border:1px solid var(--borde);border-radius:999px;padding:2px;background:var(--sup)}
+.mon button{border:0;background:none;color:var(--gris);font:700 14px inherit;padding:0 12px;min-height:32px;border-radius:999px;cursor:pointer}
+.mon button[aria-pressed=true]{background:var(--acento);color:var(--sobre)}
+select{width:auto;min-height:40px}
+.cuenta{color:var(--gris);font-size:14px;margin:14px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.card{background:var(--sup);border:1px solid var(--borde);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.fotos{position:relative;aspect-ratio:4/3;background:var(--sup2);display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.fotos img{flex:none;width:100%;height:100%;object-fit:cover;scroll-snap-align:start}
+.fotos .vacio{margin:auto;color:var(--gris);font-size:14px}
+.n{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;padding:2px 8px;border-radius:999px}
+.cuerpo{padding:14px;display:grid;gap:4px;flex:1}
+.cuerpo h2{margin:0;font-size:18px;line-height:1.25}
+.specs{color:var(--gris);font-size:14px}
+.desc{font-size:14px}
+.precio{font-size:22px;font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums}
+.otra{color:var(--gris);font-size:13px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:12px;background:var(--acento);color:var(--sobre);font-weight:700;text-decoration:none;border:0;font-size:16px;cursor:pointer;margin-top:8px;width:100%}
+.btn.sec{background:transparent;color:var(--txt);border:1px solid var(--txt)}
+.aviso{background:var(--sup);border:1px solid var(--borde);border-radius:16px;padding:18px;margin-top:22px;display:grid;gap:10px}
+.aviso h3{margin:0;font-size:20px}
+.ok{color:var(--txt);font-weight:700}.err{color:var(--rojo);font-weight:600}
+.estado{text-align:center;color:var(--gris);padding:60px 0}
+footer{text-align:center;color:var(--gris);font-size:13px;margin-top:30px;display:flex;gap:8px;justify-content:center;align-items:center}
+footer img{width:20px;height:20px}
+:focus-visible{outline:3px solid #7A8696;outline-offset:2px}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1 id="nombre">Catálogo</h1><p id="sub">Cargando…</p></div></header>
+<main class="wrap">
+  <div class="barra" id="barra" hidden>
+    <div class="fila">
+      <input class="busq" id="q" type="search" placeholder="Buscar…" aria-label="Buscar">
+      <div class="mon" role="group" aria-label="Moneda" id="mon" hidden>
+        <button data-m="ARS" aria-pressed="false">$</button><button data-m="USD" aria-pressed="true">US$</button>
+      </div>
+    </div>
+    <div class="fila" style="justify-content:space-between">
+      <div class="chips" id="chips" role="group" aria-label="Filtrar"></div>
+      <select id="orden" aria-label="Ordenar">
+        <option value="nuevos">Más nuevos</option><option value="barato">Menor precio</option><option value="caro">Mayor precio</option>
+      </select>
+    </div>
+  </div>
+  <p class="cuenta" id="cuenta"></p>
+  <div class="grid" id="grid"></div>
+  <div class="estado" id="estado"></div>
+
+  <form class="aviso" id="aviso" hidden>
+    <h3>¿No encontrás lo que buscás?</h3>
+    <p style="margin:0;color:var(--gris)">Dejanos qué buscás y te avisamos por WhatsApp apenas entre.</p>
+    <input id="a-busca" placeholder="¿Qué buscás?" required maxlength="120">
+    <input id="a-precio" placeholder="¿Hasta cuánto? (opcional)" inputmode="numeric" maxlength="15">
+    <input id="a-nombre" placeholder="Tu nombre" required maxlength="80">
+    <input id="a-tel" placeholder="Tu WhatsApp" inputmode="tel" required maxlength="25">
+    <button class="btn" type="submit">Avisame cuando entre</button>
+    <p id="a-msj" role="status"></p>
+  </form>
+
+  <footer><img src="logo.png" alt=""> Catálogo hecho con Stockeo</footer>
+</main>
+<script>
+{
+const URL_SB = "https://dipaxmdnewgafcaxoxxv.supabase.co";
+const KEY = "sb_publishable_CvKs4wFnCVciErWuMuYFoQ_Cg0okTzF";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const nf = new Intl.NumberFormat("es-AR", { maximumFractionDigits: 0 });
+const norm = (s) => String(s ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+const slug = new URLSearchParams(location.search).get("n") || location.hash.replace("#", "");
+let D = null, filtro = "", mon = "USD";
+
+const rpc = (fn, body) => fetch(`${URL_SB}/rest/v1/rpc/${fn}`, { method: "POST", headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+const foto = (r) => (/^https?:/.test(r) ? r : `${URL_SB}/storage/v1/object/public/fotos/${r}`);
+const titulo = (u) => {
+  const d = u.datos || {};
+  if (D.rubro === "autos") return [d.marca, d.modelo, d.version].filter(Boolean).join(" ");
+  return [d.modelo, d.gb ? d.gb + " GB" : ""].filter(Boolean).join(" ") + (d.color ? " · " + d.color : "");
+};
+const specs = (u) => {
+  const d = u.datos || {};
+  if (D.rubro === "autos") return [d.anio, d.km != null && d.km !== "" ? nf.format(d.km) + " km" : "", d.comb, d.caja, d.duenos].filter(Boolean);
+  return [d.bat ? "Batería " + d.bat + "%" : "", d.cond, d.garantia && d.garantia !== "Sin garantía" ? "Garantía " + d.garantia : "", ...(d.acc || []).map((a) => "Con " + a.toLowerCase())].filter(Boolean);
+};
+const grupo = (u) => (D.rubro === "autos" ? (u.datos || {}).marca : (u.datos || {}).modelo) || "Otros";
+const enUsd = (u) => (u.moneda === "ARS" ? u.precio / D.tipo_cambio : u.precio);
+const plata = (u) => {
+  if (u.precio == null) return { p: "Consultar precio", o: "" };
+  const usd = enUsd(u), ars = usd * D.tipo_cambio;
+  return mon === "USD" ? { p: "US$ " + nf.format(Math.round(usd)), o: "≈ $ " + nf.format(Math.round(ars)) } : { p: "$ " + nf.format(Math.round(ars)), o: "≈ US$ " + nf.format(Math.round(usd)) };
+};
+const wa = (texto) => {
+  let d = String(D.whatsapp || "").replace(/\D/g, "");
+  if (d.startsWith("0")) d = d.slice(1);
+  if (!d.startsWith("54")) d = "549" + d;
+  return `https://wa.me/${d}?text=${encodeURIComponent(texto)}`;
+};
+
+function dibujar() {
+  const q = norm($("q").value.trim());
+  let us = D.unidades.filter((u) => (!filtro || grupo(u) === filtro) && (!q || norm([titulo(u), ...specs(u), u.descripcion, (u.datos || {}).marca].join(" ")).includes(q)));
+  const o = $("orden").value;
+  if (o === "barato") us.sort((a, b) => (enUsd(a) || 1e12) - (enUsd(b) || 1e12));
+  if (o === "caro") us.sort((a, b) => (enUsd(b) || 0) - (enUsd(a) || 0));
+  $("cuenta").textContent = us.length === D.unidades.length ? `${us.length} disponibles` : `${us.length} de ${D.unidades.length} disponibles`;
+  $("grid").innerHTML = us
+    .map((u) => {
+      const { p, o: otra } = plata(u);
+      const fs = u.fotos || [];
+      const msj = `Hola ${D.nombre}! Me interesa el ${titulo(u)}${(u.datos || {}).anio ? " " + u.datos.anio : ""}${u.precio != null ? " que publicaron a " + p : ""}. ¿Sigue disponible?`;
+      return `<article class="card">
+        <div class="fotos">${fs.length ? fs.map((f, i) => `<img src="${esc(foto(f))}" alt="${esc(titulo(u))} foto ${i + 1}" loading="lazy">`).join("") : `<span class="vacio">Sin fotos</span>`}${fs.length > 1 ? `<span class="n">${fs.length} fotos</span>` : ""}</div>
+        <div class="cuerpo">
+          <h2>${esc(titulo(u))}</h2>
+          <div class="specs">${esc(specs(u).join(" · "))}</div>
+          ${u.descripcion ? `<div class="desc">${esc(u.descripcion)}</div>` : ""}
+          <div class="precio">${esc(p)}</div>${otra && D.tipo_cambio ? `<div class="otra">${esc(otra)}</div>` : ""}
+          ${D.whatsapp ? `<a class="btn" href="${esc(wa(msj))}" target="_blank" rel="noopener">Consultar por WhatsApp</a>` : ""}
+        </div></article>`;
+    })
+    .join("");
+  $("estado").textContent = us.length ? "" : q || filtro ? "No hay nada con esa búsqueda. Dejanos tus datos abajo y te avisamos cuando entre." : "Por ahora no hay unidades disponibles.";
+  if (!us.length && q) $("a-busca").value = $("q").value.trim();
+}
+
+function chips() {
+  const cuenta = {};
+  D.unidades.forEach((u) => (cuenta[grupo(u)] = (cuenta[grupo(u)] || 0) + 1));
+  const gs = Object.keys(cuenta).sort((a, b) => cuenta[b] - cuenta[a]);
+  $("chips").innerHTML = [`<button class="chip" data-g="" aria-pressed="${!filtro}">Todos</button>`, ...gs.map((g) => `<button class="chip" data-g="${esc(g)}" aria-pressed="${filtro === g}">${esc(g)} · ${cuenta[g]}</button>`)].join("");
+}
+
+async function cargar() {
+  if (!slug) { $("sub").textContent = "Falta el nombre del negocio en el link."; return; }
+  try {
+    const r = await rpc("catalogo", { p_slug: slug });
+    D = await r.json();
+    if (!D) { $("sub").textContent = "Este catálogo no existe."; return; }
+    D.tipo_cambio = Number(D.tipo_cambio) || 0;
+    D.unidades = (D.unidades || []).map((u) => ({ ...u, precio: u.precio == null ? null : Number(u.precio) }));
+    document.title = D.nombre + " · Catálogo";
+    $("nombre").textContent = D.nombre;
+    $("sub").textContent = (D.rubro === "autos" ? "Autos disponibles" : "Equipos disponibles") + " · actualizado al momento";
+    $("q").placeholder = D.rubro === "autos" ? "Buscar marca, modelo, año…" : "Buscar iPhone 13, MacBook…";
+    $("barra").hidden = false;
+    $("aviso").hidden = false;
+    $("mon").hidden = !D.mostrar_precios || !D.tipo_cambio;
+    chips();
+    dibujar();
+  } catch {
+    $("sub").textContent = "No se pudo cargar el catálogo. Revisá tu conexión.";
+  }
+}
+
+$("q").addEventListener("input", dibujar);
+$("orden").addEventListener("change", dibujar);
+$("chips").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-g]");
+  if (!b) return;
+  filtro = b.dataset.g;
+  chips();
+  dibujar();
+});
+$("mon").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-m]");
+  if (!b) return;
+  mon = b.dataset.m;
+  [...$("mon").children].forEach((x) => x.setAttribute("aria-pressed", x === b));
+  dibujar();
+});
+$("aviso").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const m = $("a-msj");
+  m.className = "";
+  m.textContent = "Enviando…";
+  const precio = Number($("a-precio").value.replace(/\D/g, "")) || null;
+  try {
+    const r = await rpc("pedir_aviso", { p_slug: slug, p_nombre: $("a-nombre").value, p_telefono: $("a-tel").value, p_busca: $("a-busca").value, p_precio_max: precio });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j?.message || "No se pudo enviar");
+    m.className = "ok";
+    m.textContent = "¡Listo! Te avisamos por WhatsApp cuando entre.";
+    $("aviso").reset();
+  } catch (err) {
+    m.className = "err";
+    m.textContent = err.message || "No se pudo enviar. Probá de nuevo.";
+  }
+});
+cargar();
+}
+</script>
+</body>
+</html>
