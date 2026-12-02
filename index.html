@@ -57,6 +57,10 @@ textarea.f{padding:10px 12px;min-height:80px;resize:vertical}
 .ok{background:var(--sup2);border-radius:12px;padding:12px;font-weight:700}
 .err{color:var(--rojo);font-weight:600;margin:0}
 .estado{text-align:center;color:var(--gris);padding:40px 0}
+.sellos{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.sellos span{background:var(--chip);border-radius:999px;padding:2px 9px;font-size:12.5px;font-weight:700}
+.legal{font-size:12.5px;color:var(--gris);margin:0}
+.legal a,footer a{color:inherit}
 /* Ficha */
 #ficha{position:fixed;inset:0;background:var(--bg);overflow:auto;z-index:20;display:none}
 #ficha.abierta{display:block}
@@ -115,10 +119,11 @@ footer{text-align:center;color:var(--gris);font-size:13px;padding:30px 0}
     <input class="f" id="a-precio" placeholder="¿Hasta cuánto? US$ (opcional)" inputmode="numeric">
     <input class="f" id="a-nombre" placeholder="Tu nombre" required maxlength="80" autocomplete="name">
     <input class="f" id="a-tel" placeholder="Tu teléfono / WhatsApp" inputmode="tel" required maxlength="25" autocomplete="tel">
+    <p class="legal">Al enviar, aceptás que le pasemos tus datos a los negocios del rubro. Ver <a href="terminos.html" target="_blank">términos</a> y <a href="privacidad.html" target="_blank">privacidad</a>.</p>
     <button class="btn" type="submit">Avisame cuando entre</button>
     <p id="a-msj" role="status"></p>
   </form>
-  <footer>Stockeo · el stock de las concesionarias y locales, actualizado al momento.<br>¿Tenés un negocio? Bajate la app Stockeo y publicá tu stock.</footer>
+  <footer>Stockeo · solo negocios verificados, stock revisado en los últimos 30 días.<br>¿Tenés un negocio? Bajate la app Stockeo y pedí tu alta. · <a href="terminos.html">Términos</a> · <a href="privacidad.html">Privacidad</a></footer>
 </main>
 
 <div id="ficha" role="dialog" aria-modal="true" aria-label="Ficha"><div class="fwrap">
@@ -176,6 +181,23 @@ const valor = (k, v) => (k === "km" || k === "service" ? nf.format(v) + " km" : 
 const misDatos = () => { try { return JSON.parse(localStorage.getItem("stockeo.datos")) || {}; } catch { return {}; } };
 const guardarDatos = (nombre, tel) => { try { localStorage.setItem("stockeo.datos", JSON.stringify({ nombre, tel })); } catch {} };
 const cuantos = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
+const respuesta = (m) => (m == null ? "" : m < 60 ? `Responde en ${Math.max(1, m)} min` : m < 480 ? `Responde en ${Math.round(m / 60)} h` : "Responde en el día");
+const sellos = (r) => {
+  if (!r) return "";
+  const x = [];
+  if (r.verificado) x.push("✔︎ Verificado");
+  if (r.estrellas != null && r.calificaciones > 0) x.push(`★ ${String(r.estrellas).replace(".", ",")} (${r.calificaciones})`);
+  if (r.respuesta_min != null) x.push("⏱ " + respuesta(r.respuesta_min));
+  return x.length ? `<div class="sellos">${x.map((t) => `<span>${esc(t)}</span>`).join("")}</div>` : "";
+};
+const VERIF = [["cuit", "CUIT activo"], ["habilitacion", "Habilitación municipal"], ["local", "Local físico visitado"], ["referencias", "Referencias comerciales"]];
+const queVerificamos = (r) => {
+  if (!r) return "";
+  const v = r.verificacion || {};
+  if (!r.verificado && !VERIF.some(([k]) => v[k])) return `<p class="muted" style="font-size:13px">Todavía no completó la verificación de Stockeo.</p>`;
+  return `<div class="checks"><strong>${r.verificado ? "Negocio verificado por Stockeo" : "Verificación en curso"}</strong>${VERIF.map(([k, l]) => v[k] ? `<span>✔︎ ${l}</span>` : `<span class="no">○ ${l}</span>`).join("")}</div>`;
+};
+const LEGAL = (t) => `<p class="legal">${t} Ver <a href="terminos.html" target="_blank">términos</a> y <a href="privacidad.html" target="_blank">privacidad</a>.</p>`;
 
 function pintarRubro() {
   document.querySelectorAll("[data-r]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.r === rubro));
@@ -221,7 +243,7 @@ function dibujar() {
       <div class="ph">${fs.length ? `<img src="${esc(foto(fs[0]))}" alt="" loading="lazy">` : "Sin fotos"}${fs.length > 1 ? `<span class="n">${fs.length} fotos</span>` : ""}</div>
       <div class="cb"><h2>${esc(titulo(o))}</h2><div class="specs">${esc(specs(o).join(" · "))}</div>
       <div class="precio">${esc(p.p)}</div>${p.o ? `<div class="otra">${esc(p.o)}</div>` : ""}
-      <div class="neg">🏬 ${esc(o.negocio.nombre)}${o.negocio.ciudad ? " · " + esc(o.negocio.ciudad) : ""}</div></div></button>`;
+      <div class="neg">🏬 ${esc(o.negocio.nombre)}${o.negocio.ciudad ? " · " + esc(o.negocio.ciudad) : ""}</div>${sellos(o.negocio.reputacion)}</div></button>`;
   }).join("");
   const q = $("q").value.trim();
   $("estado").textContent = os.length ? "" : q ? "Ahora no hay nada con esa búsqueda. Dejanos tus datos abajo y se lo pasamos a todos los negocios." : "Todavía no hay ofertas publicadas.";
@@ -245,13 +267,14 @@ function abrir(id) {
     ${fs.length ? `<div class="gal">${fs.map((f, i) => `<img src="${esc(foto(f))}" alt="Foto ${i + 1}">`).join("")}</div>` : `<div class="ph" style="aspect-ratio:16/9">Sin fotos todavía</div>`}
     <div class="fb">
       <div><h1>${esc(titulo(o))}</h1><div class="specs">${esc(specs(o).join(" · "))}</div>
-      <div class="big">${esc(p.p)}</div>${p.o ? `<div class="otra">${esc(p.o)}</div>` : ""}</div>
+      <div class="big">${esc(p.p)}</div>${p.o ? `<div class="otra">${esc(p.o)}</div>` : ""}${sellos(n.reputacion)}</div>
       <div id="mi-zona"><button class="btn" id="mi">Me interesa</button></div>
       ${filas ? `<div class="tabla">${filas}</div>` : ""}
       ${checks}
       ${o.descripcion ? `<div class="panel"><strong>Lo que dice el vendedor</strong><p style="margin:0">${esc(o.descripcion)}</p></div>` : ""}
       <div class="panel"><h3>🏬 ${esc(n.nombre)}</h3>
         ${n.direccion || n.ciudad ? `<p style="margin:0">${esc([n.direccion, n.ciudad].filter(Boolean).join(", "))}</p>` : ""}
+        ${sellos(n.reputacion)}${queVerificamos(n.reputacion)}
         <p class="muted">${cuantos(n.stock, rubro === "autos" ? "auto disponible" : "equipo disponible", rubro === "autos" ? "autos disponibles" : "equipos disponibles")}</p>
         <button class="btn sec" id="sustock">Ver todo su stock</button></div>
     </div>`;
@@ -261,6 +284,7 @@ function abrir(id) {
       <input class="f" id="m-nombre" placeholder="Tu nombre" required maxlength="80" autocomplete="name" value="${esc(yo.nombre || "")}">
       <input class="f" id="m-tel" placeholder="Tu teléfono / WhatsApp" inputmode="tel" required maxlength="25" autocomplete="tel" value="${esc(yo.tel || "")}">
       <textarea class="f" id="m-msj" maxlength="300">¿Sigue disponible? Me gustaría verlo.</textarea>
+      ${LEGAL("Al enviar, aceptás que le pasemos tu nombre y tu teléfono a este negocio para que te contacte.")}
       <button class="btn" type="submit">Enviar mis datos</button><p class="err" id="m-err" role="alert"></p></form>`;
     $("m-nombre").focus();
     $("fmi").onsubmit = async (e) => {
@@ -270,7 +294,10 @@ function abrir(id) {
         const nombre = $("m-nombre").value.trim(), tel = $("m-tel").value.trim();
         const r = await rpc("me_interesa", { p_unidad: o.id, p_nombre: nombre, p_telefono: tel, p_mensaje: $("m-msj").value.trim() });
         guardarDatos(nombre, tel);
-        $("mi-zona").innerHTML = `<div class="ok" role="status">¡Listo! Le pasamos tus datos a ${esc(r.negocio)}. Te van a contactar al ${esc(tel)}.</div>`;
+        const wa = (() => { let d = String(r.whatsapp || "").replace(/\D/g, ""); if (!d) return ""; if (d.startsWith("0")) d = d.slice(1); if (!d.startsWith("54")) d = "549" + d;
+          return `https://wa.me/${d}?text=${encodeURIComponent(`Hola ${n.nombre}! Soy ${nombre}, les dejé mis datos en Stockeo por el ${titulo(o)}. ${$("m-msj")?.value || ""}`)}`; })();
+        $("mi-zona").innerHTML = `<div class="ok" role="status">¡Listo! Le pasamos tus datos a ${esc(r.negocio)}. Te van a contactar al ${esc(tel)}.</div>` +
+          (wa ? `<a class="btn" style="margin-top:8px" href="${esc(wa)}" target="_blank" rel="noopener">¿Apurado? Escribile ahora por WhatsApp</a>` : "");
       } catch (err) { $("m-err").textContent = err.message; b.disabled = false; }
     };
   };
