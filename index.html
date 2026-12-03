@@ -98,11 +98,13 @@ footer{text-align:center;color:var(--gris);font-size:13px;padding:30px 0}
     <h3 style="margin:0">Pedí tu alta</h3>
     <p class="muted" style="margin:0">Te llamamos, verificamos tu negocio y te damos el usuario.</p>
     <input class="f" id="al-neg" placeholder="Nombre del negocio" required maxlength="80">
-    <select class="f" id="al-rubro"><option value="autos">Concesionaria / galpón de autos</option><option value="cel">Local de iPhone y Apple</option></select>
+    <select class="f" id="al-tipo" aria-label="Tu negocio es"><option value="Concesionaria">Concesionaria</option><option value="Galpón">Galpón</option><option value="Agencia">Agencia de autos</option><option value="Local">Local de iPhone y Apple</option></select>
+    <select class="f" id="al-stock" aria-label="Cuántas unidades tenés"><option value="">¿Cuántas unidades tenés, más o menos?</option><option>Menos de 10</option><option>10 a 30</option><option>30 a 60</option><option>Más de 60</option></select>
     <input class="f" id="al-ciudad" placeholder="Ciudad" maxlength="60">
     <input class="f" id="al-nombre" placeholder="Tu nombre" required maxlength="80" autocomplete="name">
     <input class="f" id="al-tel" placeholder="Tu WhatsApp" inputmode="tel" required maxlength="25" autocomplete="tel">
     <input class="f" id="al-email" placeholder="Tu email (opcional)" type="email" maxlength="120" autocomplete="email">
+    <textarea class="f" id="al-msj" maxlength="500" placeholder="¿Algo que nos quieras contar? (opcional)"></textarea>
     <button class="btn" type="submit">Pedir el alta</button>
     <p id="al-msj" role="status"></p>
   </form>
@@ -366,9 +368,11 @@ if (!slug) {
     e.preventDefault();
     const m = $("al-msj"); m.className = ""; m.textContent = "Enviando…";
     try {
-      await rpc("pedir_alta", { p_negocio: $("al-neg").value.trim(), p_rubro: $("al-rubro").value, p_ciudad: $("al-ciudad").value.trim(),
-        p_nombre: $("al-nombre").value.trim(), p_telefono: $("al-tel").value.trim(), p_email: $("al-email").value.trim() });
-      m.className = "ok"; m.textContent = "¡Listo! Te escribimos por WhatsApp para verificar tu negocio.";
+      const tipo = $("al-tipo").value;
+      await rpc("pedir_alta", { p_negocio: $("al-neg").value.trim(), p_rubro: tipo === "Local" ? "cel" : "autos", p_ciudad: $("al-ciudad").value.trim(),
+        p_nombre: $("al-nombre").value.trim(), p_telefono: $("al-tel").value.trim(), p_email: $("al-email").value.trim(),
+        p_tipo: tipo, p_stock: $("al-stock").value, p_mensaje: $("al-msj").value.trim(), p_origen: "web" });
+      m.className = "ok"; m.textContent = "¡Listo! Te escribimos por WhatsApp en el día para verificar tu negocio.";
       $("alta").reset();
     } catch (err) { m.className = "err"; m.textContent = err.message; }
   });
