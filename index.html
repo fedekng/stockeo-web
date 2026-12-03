@@ -86,7 +86,29 @@ footer{text-align:center;color:var(--gris);font-size:13px;padding:30px 0}
 </head>
 <body>
 <header><div class="wrap"><a class="logo" href="./"><img src="logo.png" alt="">Stockeo</a><span id="hsub" style="color:#B8C0C9;font-size:14px"></span></div></header>
-<section class="hero"><div class="wrap">
+<section id="landing" class="wrap" hidden style="padding:28px 16px 48px;display:grid;gap:18px;max-width:640px">
+  <h1 style="font-size:30px;line-height:1.15;margin:0">La red de concesionarias y galpones verificados</h1>
+  <p class="muted" style="font-size:17px;margin:0">Stockeo ordena tu stock, tu equipo, tus cobros y tus ganancias. Y te conecta con otros negocios verificados: compartís las unidades que quieras a precio entre colegas, publicás lo que te piden tus clientes y hablás directo por WhatsApp.</p>
+  <ul style="margin:0;padding-left:20px;display:grid;gap:6px;font-size:16px">
+    <li>Solo negocios verificados por nosotros. No hay venta al público en la red.</li>
+    <li>Vos elegís qué compartir y a qué precio. Los costos nunca se ven.</li>
+    <li>Tus clientes ven solo tu link propio, con tus fichas.</li>
+  </ul>
+  <form class="panel" id="alta" style="display:grid;gap:10px">
+    <h3 style="margin:0">Pedí tu alta</h3>
+    <p class="muted" style="margin:0">Te llamamos, verificamos tu negocio y te damos el usuario.</p>
+    <input class="f" id="al-neg" placeholder="Nombre del negocio" required maxlength="80">
+    <select class="f" id="al-rubro"><option value="autos">Concesionaria / galpón de autos</option><option value="cel">Local de iPhone y Apple</option></select>
+    <input class="f" id="al-ciudad" placeholder="Ciudad" maxlength="60">
+    <input class="f" id="al-nombre" placeholder="Tu nombre" required maxlength="80" autocomplete="name">
+    <input class="f" id="al-tel" placeholder="Tu WhatsApp" inputmode="tel" required maxlength="25" autocomplete="tel">
+    <input class="f" id="al-email" placeholder="Tu email (opcional)" type="email" maxlength="120" autocomplete="email">
+    <button class="btn" type="submit">Pedir el alta</button>
+    <p id="al-msj" role="status"></p>
+  </form>
+  <p class="legal">Ver <a href="terminos.html" target="_blank">términos</a> y <a href="privacidad.html" target="_blank">privacidad</a>.</p>
+</section>
+<section class="hero" id="hero"><div class="wrap">
   <h1 id="titulo">¿Qué auto buscás?</h1>
   <div class="rubros" role="group" aria-label="Qué buscás">
     <button data-r="autos" aria-pressed="true">Autos</button><button data-r="cel" aria-pressed="false">iPhone y Apple</button>
@@ -94,7 +116,7 @@ footer{text-align:center;color:var(--gris);font-size:13px;padding:30px 0}
   <div class="caja"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
     <input id="q" type="search" placeholder="Hilux 2020, Corolla, Amarok…" aria-label="Buscar" autocomplete="off"></div>
 </div></section>
-<main class="wrap">
+<main class="wrap" id="principal">
   <div id="solo" class="panel" hidden></div>
   <div class="barra">
     <button class="pill" id="bf" aria-expanded="false">Filtros</button>
@@ -235,8 +257,7 @@ function dibujar() {
   if (slug) {
     const n = ofertas[0]?.negocio;
     $("solo").hidden = false;
-    $("solo").innerHTML = `<h3>${esc(n?.nombre || "Este negocio")}</h3>${n ? `<p class="muted">${esc([n.direccion, n.ciudad].filter(Boolean).join(", "))}</p>` : ""}<button class="btn sec" id="todos">Ver ofertas de todos los negocios</button>`;
-    $("todos").onclick = () => { slug = ""; history.replaceState(null, "", "?r=" + rubro); $("solo").hidden = true; pintarRubro(); buscar(); };
+    $("solo").innerHTML = `<h3>${esc(n?.nombre || "Este negocio")}</h3>${n ? `<p class="muted">${esc([n.direccion, n.ciudad].filter(Boolean).join(", "))}</p>` : ""}`;
   }
   $("grid").innerHTML = os.map((o) => {
     const p = plata(o), fs = o.fotos || [];
@@ -337,8 +358,27 @@ $("aviso").addEventListener("submit", async (e) => {
   } catch (err) { m.className = "err"; m.textContent = err.message; }
 });
 const yo = misDatos(); if (yo.nombre) $("a-nombre").value = yo.nombre; if (yo.tel) $("a-tel").value = yo.tel;
-pintarRubro();
-buscar();
+if (!slug) {
+  // Sin link de un negocio: la red no es pública. Mostramos qué es Stockeo y el pedido de alta.
+  $("hero").hidden = true; $("principal").hidden = true; $("landing").hidden = false;
+  document.title = "Stockeo · Red de concesionarias y galpones";
+  $("alta").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const m = $("al-msj"); m.className = ""; m.textContent = "Enviando…";
+    try {
+      await rpc("pedir_alta", { p_negocio: $("al-neg").value.trim(), p_rubro: $("al-rubro").value, p_ciudad: $("al-ciudad").value.trim(),
+        p_nombre: $("al-nombre").value.trim(), p_telefono: $("al-tel").value.trim(), p_email: $("al-email").value.trim() });
+      m.className = "ok"; m.textContent = "¡Listo! Te escribimos por WhatsApp para verificar tu negocio.";
+      $("alta").reset();
+    } catch (err) { m.className = "err"; m.textContent = err.message; }
+  });
+} else {
+  // Link propio de un negocio: solo su stock, sin buscador general.
+  document.querySelector(".rubros").hidden = true;
+  $("aviso").hidden = true;
+  pintarRubro();
+  buscar();
+}
 }
 </script>
 </body>
