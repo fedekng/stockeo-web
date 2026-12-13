@@ -6,6 +6,7 @@
 <title>Rotalo · Tu stock en movimiento</title>
 <meta name="description" content="Stock, equipo y ganancias de tu concesionaria o galpón, y una red cerrada con otros negocios verificados.">
 <link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://dipaxmdnewgafcaxoxxv.supabase.co" crossorigin>
 <style>
 :root{--bg:#F1F3F5;--sup:#fff;--sup2:#E9ECEF;--chip:#ECEFF2;--borde:#DADFE4;--txt:#111417;--gris:#5A626C;--acento:#1D4ED8;--sobre:#fff;--rojo:#C7362C;--verde:#15803D;--verdeSuave:#DCFCE7}
 @media(prefers-color-scheme:dark){:root{--bg:#0E1114;--sup:#161A1F;--sup2:#1D2228;--chip:#232930;--borde:#2A3038;--txt:#E8EBEF;--gris:#98A1AC;--acento:#7AA7FF;--sobre:#0A1630;--rojo:#F06A60;--verde:#4ADE80;--verdeSuave:rgba(74,222,128,.14)}}
@@ -258,9 +259,9 @@ function dibujar() {
   $("cuenta").textContent = os.length ? cuantos(os.length, "oferta", "ofertas") + (slug ? "" : " de " + cuantos(negs, "negocio", "negocios")) : "";
   if (slug) {
     const n = ofertas[0]?.negocio;
-    if (n?.nombre) document.title = `${n.nombre} · Stock`;
+    if (n?.nombre) { document.title = `${n.nombre} · Stock`; $("titulo").textContent = n.nombre; }
     $("solo").hidden = false;
-    $("solo").innerHTML = `<h3>${esc(n?.nombre || "Este negocio")}</h3>${n ? `<p class="muted">${esc([n.direccion, n.ciudad].filter(Boolean).join(", "))}</p>` : ""}`;
+    $("solo").innerHTML = `<h3>${n ? esc([n.direccion, n.ciudad].filter(Boolean).join(", ")) || "Stock disponible" : "Este negocio"}</h3>${n ? sellos(n.reputacion) : ""}`;
   }
   $("grid").innerHTML = os.map((o) => {
     const p = plata(o), fs = o.fotos || [];
@@ -268,7 +269,7 @@ function dibujar() {
       <div class="ph">${fs.length ? `<img src="${esc(foto(fs[0]))}" alt="" loading="lazy">` : "Sin fotos"}${fs.length > 1 ? `<span class="n">${fs.length} fotos</span>` : ""}</div>
       <div class="cb"><h2>${esc(titulo(o))}</h2><div class="specs">${esc(specs(o).join(" · "))}</div>
       <div class="precio">${esc(p.p)}</div>${p.o ? `<div class="otra">${esc(p.o)}</div>` : ""}
-      <div class="neg">🏬 ${esc(o.negocio.nombre)}${o.negocio.ciudad ? " · " + esc(o.negocio.ciudad) : ""}</div>${sellos(o.negocio.reputacion)}</div></button>`;
+      ${slug ? "" : `<div class="neg">🏬 ${esc(o.negocio.nombre)}${o.negocio.ciudad ? " · " + esc(o.negocio.ciudad) : ""}</div>${sellos(o.negocio.reputacion)}`}</div></button>`;
   }).join("");
   const q = $("q").value.trim();
   $("estado").textContent = os.length ? "" : q ? "Ahora no hay nada con esa búsqueda. Dejanos tus datos abajo y se lo pasamos a todos los negocios." : "Todavía no hay ofertas publicadas.";
@@ -319,9 +320,9 @@ function abrir(id) {
         const nombre = $("m-nombre").value.trim(), tel = $("m-tel").value.trim();
         const r = await rpc("me_interesa", { p_unidad: o.id, p_nombre: nombre, p_telefono: tel, p_mensaje: $("m-msj").value.trim() });
         guardarDatos(nombre, tel);
-        const wa = (() => { let d = String(r.whatsapp || "").replace(/\D/g, ""); if (!d) return ""; if (d.startsWith("0")) d = d.slice(1); if (!d.startsWith("54")) d = "549" + d;
+        const wa = (() => { let d = String(r?.whatsapp || n.whatsapp || "").replace(/\D/g, ""); if (!d) return ""; if (d.startsWith("0")) d = d.slice(1); if (!d.startsWith("54")) d = "549" + d;
           return `https://wa.me/${d}?text=${encodeURIComponent(`Hola ${n.nombre}! Soy ${nombre}, les dejé mis datos en Rotalo por el ${titulo(o)}. ${$("m-msj")?.value || ""}`)}`; })();
-        $("mi-zona").innerHTML = `<div class="ok" role="status">¡Listo! Le pasamos tus datos a ${esc(r.negocio)}. Te van a contactar al ${esc(tel)}.</div>` +
+        $("mi-zona").innerHTML = `<div class="ok" role="status">¡Listo! Le pasamos tus datos a ${esc(r?.negocio || n.nombre)}. Te van a contactar al ${esc(tel)}.</div>` +
           (wa ? `<a class="btn" style="margin-top:8px" href="${esc(wa)}" target="_blank" rel="noopener">¿Apurado? Escribile ahora por WhatsApp</a>` : "");
       } catch (err) { $("m-err").textContent = err.message; b.disabled = false; }
     };
