@@ -258,6 +258,7 @@ function dibujar() {
   $("cuenta").textContent = os.length ? cuantos(os.length, "oferta", "ofertas") + (slug ? "" : " de " + cuantos(negs, "negocio", "negocios")) : "";
   if (slug) {
     const n = ofertas[0]?.negocio;
+    if (n?.nombre) document.title = `${n.nombre} · Stock`;
     $("solo").hidden = false;
     $("solo").innerHTML = `<h3>${esc(n?.nombre || "Este negocio")}</h3>${n ? `<p class="muted">${esc([n.direccion, n.ciudad].filter(Boolean).join(", "))}</p>` : ""}`;
   }
