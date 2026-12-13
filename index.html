@@ -106,7 +106,7 @@ footer{text-align:center;color:var(--gris);font-size:13px;padding:30px 0}
     <input class="f" id="al-email" placeholder="Tu email (opcional)" type="email" maxlength="120" autocomplete="email">
     <textarea class="f" id="al-msj" maxlength="500" placeholder="¿Algo que nos quieras contar? (opcional)"></textarea>
     <button class="btn" type="submit">Pedir el alta</button>
-    <p id="al-msj" role="status"></p>
+    <p id="al-estado" role="status"></p>
   </form>
   <p class="legal">Ver <a href="terminos.html" target="_blank">términos</a> y <a href="privacidad.html" target="_blank">privacidad</a>.</p>
 </section>
@@ -366,7 +366,7 @@ if (!slug) {
   document.title = "Rotalo · Tu stock en movimiento";
   $("alta").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const m = $("al-msj"); m.className = ""; m.textContent = "Enviando…";
+    const m = $("al-estado"); m.className = ""; m.textContent = "Enviando…";
     try {
       const tipo = $("al-tipo").value;
       await rpc("pedir_alta", { p_negocio: $("al-neg").value.trim(), p_rubro: tipo === "Local" ? "cel" : "autos", p_ciudad: $("al-ciudad").value.trim(),
