@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Stockeo · Red de concesionarias y galpones</title>
+<title>Rotalo · Tu stock en movimiento</title>
 <meta name="description" content="Stock, equipo y ganancias de tu concesionaria o galpón, y una red cerrada con otros negocios verificados.">
 <link rel="icon" href="logo.png">
 <style>
@@ -85,10 +85,10 @@ footer{text-align:center;color:var(--gris);font-size:13px;padding:30px 0}
 </style>
 </head>
 <body>
-<header><div class="wrap"><a class="logo" href="./"><img src="logo.png" alt="">Stockeo</a><span id="hsub" style="color:#B8C0C9;font-size:14px"></span><a id="ingresar" href="app/" style="margin-left:auto;color:#fff;font-weight:700;text-decoration:none;border:1px solid rgba(255,255,255,.35);padding:8px 14px;border-radius:10px;font-size:14px">Ingresar</a></div></header><script>if(new URLSearchParams(location.search).get("n"))document.getElementById("ingresar").style.display="none";</script>
+<header><div class="wrap"><a class="logo" href="./"><img src="logo.png" alt="">Rotalo</a><span id="hsub" style="color:#B8C0C9;font-size:14px"></span><a id="ingresar" href="app/" style="margin-left:auto;color:#fff;font-weight:700;text-decoration:none;border:1px solid rgba(255,255,255,.35);padding:8px 14px;border-radius:10px;font-size:14px">Ingresar</a></div></header><script>if(new URLSearchParams(location.search).get("n"))document.getElementById("ingresar").style.display="none";</script>
 <section id="landing" class="wrap" hidden style="padding:28px 16px 48px;display:grid;gap:18px;max-width:640px">
-  <h1 style="font-size:30px;line-height:1.15;margin:0">La red de concesionarias y galpones verificados</h1>
-  <p class="muted" style="font-size:17px;margin:0">Stockeo ordena tu stock, tu equipo, tus cobros y tus ganancias. Y te conecta con otros negocios verificados: compartís las unidades que quieras a precio entre colegas, publicás lo que te piden tus clientes y hablás directo por WhatsApp.</p>
+  <h1 style="font-size:30px;line-height:1.15;margin:0">Tu stock en movimiento</h1>
+  <p class="muted" style="font-size:17px;margin:0">Rotalo ordena tu stock, tu equipo, tus cobros y tus ganancias. Y te conecta con otros negocios verificados: compartís las unidades que quieras a precio entre colegas, publicás lo que te piden tus clientes y hablás directo por WhatsApp.</p>
   <ul style="margin:0;padding-left:20px;display:grid;gap:6px;font-size:16px">
     <li>Solo negocios verificados por nosotros. No hay venta al público en la red.</li>
     <li>Vos elegís qué compartir y a qué precio. Los costos nunca se ven.</li>
@@ -148,7 +148,7 @@ footer{text-align:center;color:var(--gris);font-size:13px;padding:30px 0}
     <button class="btn" type="submit">Avisame cuando entre</button>
     <p id="a-msj" role="status"></p>
   </form>
-  <footer>Stockeo · solo negocios verificados, stock revisado en los últimos 30 días.<br>¿Tenés un negocio? Bajate la app Stockeo y pedí tu alta. · <a href="terminos.html">Términos</a> · <a href="privacidad.html">Privacidad</a></footer>
+  <footer>Rotalo · solo negocios verificados, stock revisado en los últimos 30 días.<br>¿Tenés un negocio? Bajate la app Rotalo y pedí tu alta. · <a href="terminos.html">Términos</a> · <a href="privacidad.html">Privacidad</a></footer>
 </main>
 
 <div id="ficha" role="dialog" aria-modal="true" aria-label="Ficha"><div class="fwrap">
@@ -219,8 +219,8 @@ const VERIF = [["cuit", "CUIT activo"], ["habilitacion", "Habilitación municipa
 const queVerificamos = (r) => {
   if (!r) return "";
   const v = r.verificacion || {};
-  if (!r.verificado && !VERIF.some(([k]) => v[k])) return `<p class="muted" style="font-size:13px">Todavía no completó la verificación de Stockeo.</p>`;
-  return `<div class="checks"><strong>${r.verificado ? "Negocio verificado por Stockeo" : "Verificación en curso"}</strong>${VERIF.map(([k, l]) => v[k] ? `<span>✔︎ ${l}</span>` : `<span class="no">○ ${l}</span>`).join("")}</div>`;
+  if (!r.verificado && !VERIF.some(([k]) => v[k])) return `<p class="muted" style="font-size:13px">Todavía no completó la verificación de Rotalo.</p>`;
+  return `<div class="checks"><strong>${r.verificado ? "Negocio verificado por Rotalo" : "Verificación en curso"}</strong>${VERIF.map(([k, l]) => v[k] ? `<span>✔︎ ${l}</span>` : `<span class="no">○ ${l}</span>`).join("")}</div>`;
 };
 const LEGAL = (t) => `<p class="legal">${t} Ver <a href="terminos.html" target="_blank">términos</a> y <a href="privacidad.html" target="_blank">privacidad</a>.</p>`;
 
@@ -319,7 +319,7 @@ function abrir(id) {
         const r = await rpc("me_interesa", { p_unidad: o.id, p_nombre: nombre, p_telefono: tel, p_mensaje: $("m-msj").value.trim() });
         guardarDatos(nombre, tel);
         const wa = (() => { let d = String(r.whatsapp || "").replace(/\D/g, ""); if (!d) return ""; if (d.startsWith("0")) d = d.slice(1); if (!d.startsWith("54")) d = "549" + d;
-          return `https://wa.me/${d}?text=${encodeURIComponent(`Hola ${n.nombre}! Soy ${nombre}, les dejé mis datos en Stockeo por el ${titulo(o)}. ${$("m-msj")?.value || ""}`)}`; })();
+          return `https://wa.me/${d}?text=${encodeURIComponent(`Hola ${n.nombre}! Soy ${nombre}, les dejé mis datos en Rotalo por el ${titulo(o)}. ${$("m-msj")?.value || ""}`)}`; })();
         $("mi-zona").innerHTML = `<div class="ok" role="status">¡Listo! Le pasamos tus datos a ${esc(r.negocio)}. Te van a contactar al ${esc(tel)}.</div>` +
           (wa ? `<a class="btn" style="margin-top:8px" href="${esc(wa)}" target="_blank" rel="noopener">¿Apurado? Escribile ahora por WhatsApp</a>` : "");
       } catch (err) { $("m-err").textContent = err.message; b.disabled = false; }
@@ -361,9 +361,9 @@ $("aviso").addEventListener("submit", async (e) => {
 });
 const yo = misDatos(); if (yo.nombre) $("a-nombre").value = yo.nombre; if (yo.tel) $("a-tel").value = yo.tel;
 if (!slug) {
-  // Sin link de un negocio: la red no es pública. Mostramos qué es Stockeo y el pedido de alta.
+  // Sin link de un negocio: la red no es pública. Mostramos qué es Rotalo y el pedido de alta.
   $("hero").hidden = true; $("principal").hidden = true; $("landing").hidden = false;
-  document.title = "Stockeo · Red de concesionarias y galpones";
+  document.title = "Rotalo · Tu stock en movimiento";
   $("alta").addEventListener("submit", async (e) => {
     e.preventDefault();
     const m = $("al-msj"); m.className = ""; m.textContent = "Enviando…";
