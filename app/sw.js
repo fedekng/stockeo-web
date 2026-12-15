@@ -1,7 +1,7 @@
 // Service worker de la versión de computadora (rotalo.com.ar/app).
 // Los archivos con huella en el nombre (_expo/static, assets) no cambian nunca: se guardan y se sirven al instante.
 // La página en sí (index.html) va siempre a la red primero, así cada publicación nueva se ve enseguida.
-const CACHE = "rotalo-app-v5";
+const CACHE = "rotalo-app-v6";
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
